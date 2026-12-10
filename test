@@ -1,0 +1,4 @@
+This calculates counts for fixed hourly windows, such as 10:00–11:00.
+If you want to detect more than 5 transactions within any rolling 60-minute period, that requires different logic.
+
+For your fraud detection use case, this distinction is particularly important.

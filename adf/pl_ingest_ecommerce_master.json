@@ -1,0 +1,136 @@
+{
+    "name": "pl_ingest_ecommerce_master",
+    "properties": {
+        "activities": [
+            {
+                "name": "ACT_I_Customers",
+                "description": "",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "RestSource",
+                        "httpRequestTimeout": "00:01:40",
+                        "requestInterval": "00.00:00:00.010",
+                        "requestMethod": "GET",
+                        "paginationRules": {
+                            "supportRFC5988": "true"
+                        }
+                    },
+                    "sink": {
+                        "type": "JsonSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings"
+                        },
+                        "formatSettings": {
+                            "type": "JsonWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                },
+                "inputs": [
+                    {
+                        "referenceName": "ds_rest_dummyjson",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "relativeURL": "users?limit=0"
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "ds_adls_bronze_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "folderPath": {
+                                "value": "@concat('bronze/batch/customers/loaddate=',formatDateTime(utcNow(),'yyyy-MM-dd'))",
+                                "type": "Expression"
+                            },
+                            "fileName": {
+                                "value": "@concat('customers_',pipeline().RunId,'.json')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "ACT_I_Products",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "ACT_I_Customers",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "RestSource",
+                        "httpRequestTimeout": "00:01:40",
+                        "requestInterval": "00.00:00:00.010",
+                        "requestMethod": "GET",
+                        "paginationRules": {
+                            "supportRFC5988": "true"
+                        }
+                    },
+                    "sink": {
+                        "type": "JsonSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings"
+                        },
+                        "formatSettings": {
+                            "type": "JsonWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                },
+                "inputs": [
+                    {
+                        "referenceName": "ds_rest_dummyjson",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "relativeURL": "products?limit=0"
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "ds_adls_bronze_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "folderPath": {
+                                "value": "@concat(\n'bronze/batch/products/load_date=',\nformatDateTime(utcNow(),'yyyy-MM-dd')\n)",
+                                "type": "Expression"
+                            },
+                            "fileName": {
+                                "value": "@concat('products_',pipeline().RunId,'.json')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "annotations": [],
+        "lastPublishTime": "2026-09-14T09:02:32Z"
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}
